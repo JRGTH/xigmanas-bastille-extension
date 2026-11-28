@@ -110,23 +110,23 @@ if($_POST):
 		endif;
 
 		if(isset($_POST['thickjail']) && isset($_POST['vnetjail']) && isset($_POST['staticmac'])):
-			$options = "-T -V -M";
+			$options = "-T -V -M static";
 		elseif(isset($_POST['thickjail']) && isset($_POST['bridgejail']) && isset($_POST['staticmac'])):
-			$options = "-T -B -M";
+			$options = "-T -B -M static";
 		elseif(isset($_POST['thickjail']) && isset($_POST['vnetjail'])):
 			$options = "-T -V";
 		elseif(isset($_POST['thickjail']) && isset($_POST['bridgejail'])):
 			$options = "-T -B";
 		elseif(isset($_POST['vnetjail']) && isset($_POST['staticmac'])):
-			$options = "-V -M";
+			$options = "-V -M static";
 		elseif(isset($_POST['bridgejail']) && isset($_POST['staticmac'])):
-			$options = "-B -M";
+			$options = "-B -M static";
 		elseif(isset($_POST['thickjail'])):
 			$options = "-T";
 		elseif(isset($_POST['vnetjail'])):
 			$options = "-V";
 		elseif(isset($_POST['staticmac'])):
-			$options = "-M";
+			$options = "-M static";
 		elseif(isset($_POST['bridgejail'])):
 			$options = "-B";
 		elseif(isset($_POST['linuxjail'])):
