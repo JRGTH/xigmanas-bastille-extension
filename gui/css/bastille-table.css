@@ -337,8 +337,13 @@ a:hover .web-terminal-icon {
 
     #back-to-top .back-to-top-icon {
         display: block;
-        width: 30px;
-        height: 30px;
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
     }
 }
 
@@ -347,17 +352,26 @@ a:hover .web-terminal-icon {
     display: none;
     position: fixed;
     right: 16px;
-    bottom: 48px; /* above the fixed XigmaNAS footer bar */
-    width: 44px;
-    height: 44px;
+    /* above the XigmaNAS footer and, when it is open, its web terminal */
+    bottom: calc(var(--webterminal-height, 0px) + 44px);
+    width: 46px;
+    height: 46px;
     padding: 0;
-    border: 1px solid rgba(150, 150, 150, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 50%;
-    background: rgba(60, 60, 60, 0.85);
+    background: rgba(45, 55, 72, 0.88);
     color: #fff;
-    font-size: 18px;
-    line-height: 44px;
-    text-align: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
     cursor: pointer;
     z-index: 1000;
+    animation: back-to-top-in 0.2s ease-out;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#back-to-top:active {
+    transform: scale(0.92);
+}
+
+@keyframes back-to-top-in {
+    from { opacity: 0; transform: translateY(12px); }
 }

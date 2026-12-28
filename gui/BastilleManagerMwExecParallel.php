@@ -60,15 +60,16 @@ class BastilleManagerMwExecParallel
     }
 
     /**
-     * Executes commands in parallel using stream_select for non-blocking I/O
+     * Executes commands in parallel using stream_select for non-blocking I/O.
+     * It waits until every command has ended, however long it stays silent.
+     * A command is done when its process ends: a daemon it leaves behind keeps the pipes open.
+     * @param int $timeout Seconds before the commands still running are killed, 0 for no limit
      * @return array<mixed>
      */
-    public function executeWithSelect(): array
+    public function executeWithSelect(int $timeout = 0): array
     {
         $this->results = [];
-        $processes = [];
-        $pipesMap = [];
-        $readSet = [];
+        $running = [];
         $startTime = microtime(true);
 
         foreach ($this->commands as $key => $command) {
@@ -77,48 +78,58 @@ class BastilleManagerMwExecParallel
                 2 => ['pipe', 'w']
             ], $pipes);
 
+            $this->results[$key] = [
+                'stdout'      => '',
+                'stderr'      => '',
+                'return_code' => -1
+            ];
             if (is_resource($process)) {
                 stream_set_blocking($pipes[1], false);
-                $processes[$key] = $process;
-                $pipesMap[$key] = $pipes;
-                $readSet[$key] = $pipes[1];
-                $this->results[$key] = [
-                    'stdout'      => '',
-                    'stderr'      => '',
-                    'return_code' => -1
-                ];
+                stream_set_blocking($pipes[2], false);
+                $running[$key] = ['proc' => $process, 'open' => [1 => $pipes[1], 2 => $pipes[2]]];
             }
         }
 
-        // Monitoring active pipes
-        while (!empty($readSet)) {
-            $changed = $readSet;
-            $write = $except = null;
-            // Wait up to 1 second for activity
-            if (stream_select($changed, $write, $except, 1) > 0) {
-                foreach ($changed as $pipe) {
-                    $key = array_search($pipe, $readSet, true);
-                    if ($key === false) {
-                         continue;
-                    }
-                    $data = fread($pipe, 8192);
-                    if ($data) {
-                        $this->results[$key]['stdout'] .= $data;
-                    } else {
-                        unset($readSet[$key]);
+        $names = [1 => 'stdout', 2 => 'stderr'];
+        while (!empty($running)) {
+            $read = [];
+            foreach ($running as $item) {
+                foreach ($item['open'] as $pipe) {
+                    $read[] = $pipe;
+                }
+            }
+            if (empty($read)) {
+                usleep(10000);
+            } else {
+                $write = $except = null;
+                stream_select($read, $write, $except, 0, 100000);
+            }
+
+            foreach (array_keys($running) as $key) {
+                // the state is read before the pipes, so nothing written before the exit is lost
+                $status = proc_get_status($running[$key]['proc']);
+                foreach ($running[$key]['open'] as $fd => $pipe) {
+                    $this->results[$key][$names[$fd]] .= (string)stream_get_contents($pipe);
+                    if (feof($pipe)) {
+                        fclose($pipe);
+                        unset($running[$key]['open'][$fd]);
                     }
                 }
-            } else {
-                break;
+                $expired = $timeout > 0 && microtime(true) - $startTime > $timeout;
+                if ($status['running'] && !$expired) {
+                    continue;
+                }
+                if ($status['running']) {
+                    proc_terminate($running[$key]['proc'], 9);
+                } else {
+                    $this->results[$key]['return_code'] = $status['exitcode'];
+                }
+                foreach ($running[$key]['open'] as $pipe) {
+                    fclose($pipe);
+                }
+                proc_close($running[$key]['proc']);
+                unset($running[$key]);
             }
-        }
-
-        foreach ($processes as $key => $proc) {
-            if (isset($pipesMap[$key])) {
-                fclose($pipesMap[$key][1]);
-                fclose($pipesMap[$key][2]);
-            }
-            $this->results[$key]['return_code'] = proc_close($proc);
         }
 
         $this->executionTime = round((microtime(true) - $startTime) * 1000, 2);

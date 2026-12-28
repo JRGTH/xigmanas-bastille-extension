@@ -95,6 +95,8 @@ if(isset($_POST['cols']) && !empty($_POST['cols'])) {
 	$cols = 66;
 }
 $pgtitle = [gtext('Bastille'), gtext('File Editor')];
+// XigmaNAS renamed its file chooser popup; older versions only have the first name.
+$filechooser_page = is_file('/usr/local/www/filechooser_popup.php') ? 'filechooser_popup.php' : 'filechooser.php';
 include 'fbegin.inc';
 ?>
 <script type="text/javascript">
@@ -124,7 +126,7 @@ $(window).on("load", function() {
 				<td>
 					<span class="label"><?=gtext('File Path');?></span>
 					<input size="42" id="savetopath" name="savetopath" value="<?=$savetopath;?>" />
-					<input name="browse" type="button" class="formbtn" id="Browse" onclick='ifield = form.savetopath; filechooser = window.open("filechooser.php?p="+encodeURIComponent(ifield.value), "filechooser", "scrollbars=yes,toolbar=no,menubar=no,statusbar=no,width=550,height=300"); filechooser.ifield = ifield; window.ifield = ifield;' value="..." />
+					<input name="browse" type="button" class="formbtn" id="Browse" onclick='ifield = form.savetopath; filechooser = window.open("<?=$filechooser_page;?>?p="+encodeURIComponent(ifield.value), "filechooser", "scrollbars=yes,toolbar=no,menubar=no,statusbar=no,width=550,height=300"); filechooser.ifield = ifield; window.ifield = ifield;' value="..." />
 					<button name="submit" type="submit" class="formbtn" id="Edit" value="edit"><?=gtext('Edit');?></button>
 					<button name="submit" type="submit" class="formbtn" id="Save" value="save"><?=gtext('Save');?></button>
 					<button name="submit" type="submit" class="formbtn" id="Return" value="bastille"><?=gtext('Return to Bastille');?></button>
