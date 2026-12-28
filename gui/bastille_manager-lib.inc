@@ -391,7 +391,7 @@ function get_jail_infos() {
 				$r['logo'] = "{$image_dir}/linux_icon.png";
 			} else {
 				// Display standard FreeBSD icon
-				$r['logo'] = "{$image_dir}/bsd_icon.png";
+				$r['logo'] = "{$image_dir}/bsd_icon.svg";
 			}
 		}
 
