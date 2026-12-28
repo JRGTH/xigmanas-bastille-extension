@@ -846,7 +846,7 @@ function syncJailFilterStyle() {
 
 // --- JAIL FILTER (mobile layout) ---
 function applyJailFilter() {
-    var query = $.trim($("#jail-filter").val()).toLowerCase();
+    var query = String($("#jail-filter").val() || '').trim().toLowerCase();
     var visible = 0;
     var $rows = $("table.area_data_selection > tbody > tr[data-jail]");
     $rows.each(function() {
