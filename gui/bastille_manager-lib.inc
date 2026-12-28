@@ -258,9 +258,16 @@ function get_jail_infos() {
 	}
 
 	// OPTIMIZATION: Get bastille list ONCE and parse all jails
+	// Both lists are read at the same time, each one is a slow command
 	// Format: JID  Name  Boot  Prio  State  Type  IP_Address  Published_Ports  Release  Tags
-	$cmd = '/usr/local/bin/bastille list 2>&1';
-	mwexec2($cmd, $rawdata);
+	require_once 'BastilleManagerMwExecParallel.php';
+	$lists = (new BastilleManagerMwExecParallel([
+		'list' => '/usr/local/bin/bastille list 2>&1',
+		'jails' => '/usr/local/bin/bastille list jail 2>&1'
+	]))->executeWithSelect(60);
+	// the same lines as exec() returns
+	$lines = fn(string $out) : array => ($out === '') ? [] : array_map('rtrim', explode("\n", preg_replace('/\n\z/', '', $out, 1)));
+	$rawdata = $lines($lists['list']['stdout']);
 
 	// Build a lookup table from bastille list output
 	$jail_data_map = [];
@@ -303,8 +310,7 @@ function get_jail_infos() {
 	}
 
 	// Now process each jail from bastille list jail (for jail names)
-	$cmd = '/usr/local/bin/bastille list jail 2>&1';
-	mwexec2($cmd, $jail_names);
+	$jail_names = $lines($lists['jails']['stdout']);
 
 	foreach ($jail_names as $line) {
 		$a = preg_split('/\t/', $line);
@@ -379,8 +385,8 @@ function get_jail_infos() {
 			}
 			$r['logo'] = "{$image_dir}/{$item}_icon.png";
 		} else {
-			$template_icon = exec("/usr/bin/grep linsysfs {$jail_dir}/{$item}/fstab 2>/dev/null");
-			if ($template_icon) {
+			$fstab = "{$jail_dir}/{$item}/fstab";
+			if (is_file($fstab) && str_contains((string)file_get_contents($fstab), 'linsysfs')) {
 				// Display standard Linux icon
 				$r['logo'] = "{$image_dir}/linux_icon.png";
 			} else {
