@@ -539,6 +539,12 @@ function controlactionbuttons(ego, triggerbyname) {
 
 // --- WebTerminal LOGIC ---
 function openWebTerminal(jailname) {
+    // XigmaNAS with its own terminal: the jail opens in a tab of that window.
+    // Older versions, or without tmux, keep the ttyd window of this extension.
+    if (window.webterminal) {
+        window.webterminal.open({ jail: jailname });
+        return;
+    }
     // Store jailname in the popout button data
     $("#web-terminal-popout").data('jail', jailname);
 
