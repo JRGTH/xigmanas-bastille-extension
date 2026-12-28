@@ -258,13 +258,15 @@ function get_jail_infos() {
 	}
 
 	// OPTIMIZATION: Get bastille list ONCE and parse all jails
-	// Both lists are read at the same time, each one is a slow command
+	// One after the other: every "bastille list" deletes /tmp/bastille-list-*, so two
+	// running at the same time can remove the temporary files of each other.
 	// Format: JID  Name  Boot  Prio  State  Type  IP_Address  Published_Ports  Release  Tags
 	require_once 'BastilleManagerMwExecParallel.php';
-	$lists = (new BastilleManagerMwExecParallel([
-		'list' => '/usr/local/bin/bastille list 2>&1',
-		'jails' => '/usr/local/bin/bastille list jail 2>&1'
-	]))->executeWithSelect(60);
+	$run = fn(string $cmd) : array => (new BastilleManagerMwExecParallel(['cmd' => $cmd]))->executeWithSelect(60)['cmd'];
+	$lists = [
+		'list' => $run('/usr/local/bin/bastille list 2>&1'),
+		'jails' => $run('/usr/local/bin/bastille list jail 2>&1')
+	];
 	// the same lines as exec() returns
 	$lines = fn(string $out) : array => ($out === '') ? [] : array_map('rtrim', explode("\n", preg_replace('/\n\z/', '', $out, 1)));
 	$rawdata = $lines($lists['list']['stdout']);
