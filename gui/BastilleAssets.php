@@ -25,7 +25,6 @@ final class BastilleAssets
         'bastille-editor-components.css',
         'bastille-editor-quicksearch.css',
         'bastille-header-refresh.css',
-        'bastille-web-terminal-modal.css',
         'bastille-editor-upload-modal.css',
         'bastille-editor-info-right-sidebar.css',
         'bastille-editor-charts.css',
