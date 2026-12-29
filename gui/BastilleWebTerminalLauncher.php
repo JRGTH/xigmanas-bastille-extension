@@ -41,7 +41,7 @@ class BastilleWebTerminalLauncher
     public function launch(): string
     {
         if (!file_exists(self::TTYD_BIN)) {
-            throw new RuntimeException("Binary ttyd not found at " . self::TTYD_BIN);
+            throw new RuntimeException("This XigmaNAS has no web terminal for the extension. Update XigmaNAS to revision 10833 or newer.");
         }
 
         $index = $this->currentIndex();
