@@ -3,6 +3,7 @@
 ======================
 Version    Description
 
+1.5.18......Remove the file editor v2 (Beta), it will be an extension of its own. The classic editor stays, by rucko24.
 1.5.17......The web terminal button needs the Web Terminal extension (https://github.com/rucko24/xigmanas-webterminal), also with the terminal of XigmaNAS, by rucko24.
 1.5.16......Use only the web terminal of XigmaNAS (revision 10833 or newer), remove the own one and ttyd, by rucko24.
 1.5.15......Add support for 15.1 release, bundle 15.1 base.txz system files, by rucko24, Use new -M static for static mac by tschettervictor, open the web terminal of XigmaNAS when there is one.
