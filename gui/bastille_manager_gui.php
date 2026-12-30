@@ -442,7 +442,7 @@ function controlactionbuttons(ego, triggerbyname) {
 }
 
 // The terminal belongs to the Web Terminal extension, without it there is no button.
-var webTerminalInstalled = <?=json_encode(is_file('/usr/local/www/webterminal_ext.php'));?>;
+var webTerminalInstalled = <?=json_encode(is_file('/usr/local/www/webterminal_gui.php'));?>;
 
 // The floating window of the extension, its own page when that window is not loaded.
 function openWebTerminal(jailname) {
@@ -450,7 +450,7 @@ function openWebTerminal(jailname) {
         window.webterminalExt.open({ jail: jailname });
         return;
     }
-    window.location.href = 'webterminal_ext.php?jail=' + encodeURIComponent(jailname);
+    window.location.href = 'webterminal_gui.php?jail=' + encodeURIComponent(jailname);
 }
 
 // --- AUTO-REFRESH JS ---
