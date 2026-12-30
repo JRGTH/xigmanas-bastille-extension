@@ -441,13 +441,16 @@ function controlactionbuttons(ego, triggerbyname) {
     disableactionbuttons(ab_disable);
 }
 
-// The terminal of XigmaNAS opens the jail, the extension has none of its own.
+// The terminal belongs to the Web Terminal extension, without it there is no button.
+var webTerminalInstalled = <?=json_encode(is_file('/usr/local/www/webterminal_ext.php'));?>;
+
+// The floating window of the extension, its own page when that window is not loaded.
 function openWebTerminal(jailname) {
-    if (window.webterminal) {
-        window.webterminal.open({ jail: jailname });
+    if (window.webterminalExt) {
+        window.webterminalExt.open({ jail: jailname });
         return;
     }
-    alert(<?=json_encode(gettext('The web terminal needs XigmaNAS revision 10833 or newer.'), JSON_HEX_TAG | JSON_HEX_AMP);?>);
+    window.location.href = 'webterminal_ext.php?jail=' + encodeURIComponent(jailname);
 }
 
 // --- AUTO-REFRESH JS ---
@@ -535,7 +538,7 @@ function updateJailTable() {
                         '</tr></tbody></table>');
 
                     // WebTerminal Button Logic (Controlled by LocalStorage)
-                    if (localStorage.getItem('bastille_show_web_terminal_button') === 'true') {
+                    if (webTerminalInstalled && localStorage.getItem('bastille_show_web_terminal_button') === 'true') {
                         var webTerminalBtn = '';
                         if (jail.state === "Up") {
                             // Changed to call openWebTerminal() instead of direct link
