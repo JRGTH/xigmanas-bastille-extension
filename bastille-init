@@ -636,6 +636,15 @@ gui_start()
 			fi
 			mkdir -p ${BASTILLECONFLINK}
 			ln -fhs ${CWDIR}/conf ${BASTILLECONFLINK}/conf
+			# Upgrade copies over the old files and deletes none: remove the editor v2, gone in 1.5.18.
+			for _file in bastille_manager_editor_v2.php bastille_manager_edit_view.inc bastille_manager_edit_api.inc bastille_manager_zip_worker.php; do
+				rm -f ${CWDIR}/gui/${_file} ${WWWPATH}/${_file}
+			done
+			rm -rf ${CWDIR}/gui/js/modules/monaco
+			rm -f ${CWDIR}/gui/js/editor_main.js ${CWDIR}/gui/css/styles.css ${CWDIR}/gui/css/bastille-editor-*.css
+			for _file in apexcharts.v5.10.3 bastille_editor_clipboard config context-menu download dragdrop editor filesystem modal search sidebar-info sha256.min tree ui upload; do
+				rm -f ${CWDIR}/gui/js/modules/${_file}.js
+			done
 			# Link the gui files.
 			if [ ! -d "${WWWPATH}/ext" ]; then
 				mkdir -p ${WWWPATH}/ext

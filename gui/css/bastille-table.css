@@ -375,3 +375,9 @@ a:hover .web-terminal-icon {
 @keyframes back-to-top-in {
     from { opacity: 0; transform: translateY(12px); }
 }
+
+/* the menus of the page open over what follows it */
+#area_data_frame {
+  position: relative;
+  z-index: 1;
+}

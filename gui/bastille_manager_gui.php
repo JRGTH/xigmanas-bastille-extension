@@ -312,7 +312,7 @@ include 'fbegin.inc';
 <?php
 require_once __DIR__ . '/BastilleAssets.php';
 $assets = new BastilleAssets($versionfile, __DIR__);
-echo $assets->styleTags([...BastilleAssets::EDITOR_STYLES, 'bastille-table.css']);
+echo $assets->styleTags(['bastille-header-refresh.css', 'bastille-table.css']);
 ?>
 <?php // Tells the user when a Base Releases download/destroy left running ends, wherever they are. ?>
 <script>window.RELEASE_CONFIG = <?=(new BastilleReleaseView(gtext(...)))->watchConfig('bastille_manager_tarballs.php');?>;</script>

@@ -10,7 +10,7 @@ declare(strict_types=1);
  * the files, so a release that forgot to bump the version still changes it.
  *
  * Two things a "?v=" on the <script>/<link> tag cannot reach are handled here:
- *  - ES modules import each other ("./modules/tree.js") without any query: importMapTag() maps
+ *  - ES modules import each other ("./modules/state.js") without any query: importMapTag() maps
  *    every module to its versioned URL;
  *  - a CSS "@import" cannot carry a query either: the stylesheets are linked one by one.
  */
@@ -18,19 +18,6 @@ final class BastilleAssets
 {
     /** Where the web server publishes the extension's js/ and css/ directories. */
     private const BASE = '/ext/bastille';
-
-    /** What styles.css used to @import, in the same order, followed by styles.css itself. */
-    public const EDITOR_STYLES = [
-        'bastille-editor-layout.css',
-        'bastille-editor-components.css',
-        'bastille-editor-quicksearch.css',
-        'bastille-header-refresh.css',
-        'bastille-editor-upload-modal.css',
-        'bastille-editor-info-right-sidebar.css',
-        'bastille-editor-charts.css',
-        'bastille-editor-diff-modal.css',
-        'styles.css',
-    ];
 
     private ?string $token = null;
 
@@ -44,7 +31,7 @@ final class BastilleAssets
     ) {
     }
 
-    /** URL of a file below js/ or css/, e.g. url('js/main.js'). */
+    /** URL of a file below js/ or css/, e.g. url('js/release_main.js'). */
     public function url(string $path): string
     {
         return sprintf('%s/%s?v=%s', self::BASE, ltrim($path, '/'), $this->token());
