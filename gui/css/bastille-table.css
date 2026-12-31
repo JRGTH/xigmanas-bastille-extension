@@ -389,3 +389,13 @@ a:hover .web-terminal-icon {
   position: relative;
   z-index: 1;
 }
+
+/* the actions for the selected jails stay in sight while the list scrolls */
+#iform #submit {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 0.6rem 0;
+    background-color: var(--bgc-area-data, #EEEEEE);
+}
