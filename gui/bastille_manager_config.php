@@ -152,22 +152,30 @@ if ($_POST) {
 	exec("bastille-init");
 }
 
+// The Containers page asks for the content alone, to show it under its Maintenance tab.
+$fragment = isset($_GET['fragment']);
 bindtextdomain("xigmanas", $textdomain);
-include("fbegin.inc");
+if(!$fragment) include("fbegin.inc");
 bindtextdomain("xigmanas", $textdomain_bastille);
+if($fragment):
+	echo '<div data-bastille-fragment="config">';
+else:
 require_once __DIR__ . '/BastilleAssets.php';
 $assets = new BastilleAssets($versionfile, __DIR__);
 echo $assets->styleTags(['bastille-back-to-top.css']);
 ?>
 <script src="<?=$assets->url('js/back_to_top.js');?>" data-title="<?=htmlspecialchars(gtext('Back to top'),ENT_QUOTES);?>"></script>
-<form action="bastille_manager_config.php" method="post" name="iform" id="iform" onsubmit="spinner()">
+<?php endif; ?>
+<form action="bastille_manager_config.php" method="post" name="iform" id="<?=$fragment ? 'iform-config' : 'iform';?>" onsubmit="spinner()">
 	<table width="100%" border="0" cellpadding="0" cellspacing="0">
+<?php if(!$fragment): // the Containers page has its own tabs ?>
 	<tr><td class="tabnavtbl">
 		<ul id="tabnav">
 			<li class="tabinact"><a href="bastille_manager_gui.php"><span><?=gettext("Bastille");?></span></a></li>
 			<li class="tabact"><a href="bastille_manager_config.php"><span><?=gettext("Configuration");?></span></a></li>
 		</ul>
 	</td></tr>
+<?php endif; ?>
 	<tr><td class="tabcont">
 		<table width="100%" border="0" cellpadding="6" cellspacing="0">
 				<?php if(!empty($errormsg)): print_error_box($errormsg); endif; ?>
@@ -202,4 +210,4 @@ echo $assets->styleTags(['bastille-back-to-top.css']);
 	</td></tr>
 	</table>
 </form>
-<?php include("fend.inc");?>
+<?php if($fragment) echo '</div>'; else include("fend.inc"); ?>

@@ -20,11 +20,24 @@ let polling = false;
 let shownJob = null;
 // True once this page started a job or saw one running: refresh the lists when it ends.
 let watching = false;
+// Grows when the view is left, so that an answer still on its way is ignored.
+let generation = 0;
 
 export function initReleaseJob() {
   initLog($("log-area"));
   document.addEventListener("click", onClick);
   startPolling(); // re-attach to a running job, or show the last result
+}
+
+// The view was left without leaving the page (js/tabs.js): no listener nor polling stays.
+export function destroyReleaseJob() {
+  generation++;
+  document.removeEventListener("click", onClick);
+  stopPolling();
+  offset = 0;
+  polling = false;
+  shownJob = null;
+  watching = false;
 }
 
 // --- events -----------------------------------------------------------------------------
@@ -162,8 +175,12 @@ async function poll() {
     return;
   }
   polling = true;
+  const current = generation;
   try {
     const status = await fetchStatus(offset);
+    if (current !== generation) {
+      return;
+    }
     if (status.state === "none") {
       claimPending();
       stopPolling();
@@ -178,9 +195,13 @@ async function poll() {
     showState(status);
   } catch {
     // Network hiccup: the job keeps running on the server, keep polling.
-    setStatus(releaseCfg.text.connectionLost);
+    if (current === generation) {
+      setStatus(releaseCfg.text.connectionLost);
+    }
   } finally {
-    polling = false;
+    if (current === generation) {
+      polling = false;
+    }
   }
 }
 
@@ -228,9 +249,14 @@ function showState({ state, mode, release }) {
 async function refreshLists() {
   try {
     const doc = await fetchPage();
+    // Inside the Containers page other tables and tokens come first: look in this view only.
+    const view = $("log-container")?.closest("form");
+    if (!view) {
+      return;
+    }
     const swap = (selector, property) => {
       const fresh = doc.querySelector(selector);
-      const current = document.querySelector(selector);
+      const current = view.querySelector(selector);
       if (fresh && current) {
         current[property] = fresh[property];
       }

@@ -358,12 +358,14 @@ $(document).ready(function(){
 			</ul>
 		</td></tr>
 <?php endif; ?>
+<?php if(!$fragment): ?>
 		<tr><td class="tabnavtbl">
 		<ul id="tabnav2">
 			<li class="tabact"><a href="bastille_manager_config.php"><span><?=gettext("Bastille Configuration");?></span></a></li>
 			<li class="tabact"><a href="bastille_manager_tarballs.php"><span><?=gettext("Base Releases");?></span></a></li>
 		</ul>
 		</td></tr>
+<?php endif; ?>
 		<tr><td class="tabcont">
 			<table width="100%" border="0" cellpadding="6" cellspacing="0">
 				<?php

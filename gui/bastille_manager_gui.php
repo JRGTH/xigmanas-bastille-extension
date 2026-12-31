@@ -315,7 +315,7 @@ $assets = new BastilleAssets($versionfile, __DIR__);
 echo $assets->styleTags(['bastille-header-refresh.css', 'bastille-table.css', 'bastille-back-to-top.css']);
 ?>
 <?php // Tells the user when a Base Releases download/destroy left running ends, wherever they are. ?>
-<script>window.RELEASE_CONFIG = <?=(new BastilleReleaseView(gtext(...)))->watchConfig('bastille_manager_tarballs.php');?>;</script>
+<script>window.RELEASE_CONFIG = <?=(new BastilleReleaseView(gtext(...)))->clientConfig('bastille_manager_tarballs.php');?>;</script>
 <script src="<?=$assets->url('js/back_to_top.js');?>" data-title="<?=htmlspecialchars(gtext('Back to top'),ENT_QUOTES);?>"></script>
 <?=$assets->importMapTag();?>
 <script type="module" src="<?=$assets->url('js/release_watch_main.js');?>"></script>
@@ -796,6 +796,15 @@ $document->
             ins_tabnav_record('bastille_manager_maintenance.php', gettext('Maintenance'));
 $document->render();
 ?>
+<?php // Second row of tabs, shown with Maintenance and the pages under it (js/tabs.js). ?>
+<div id="bastille-subtabs" style="display: none;">
+<table id="area_navigator"><tbody><tr><td class="tabnavtbl">
+	<ul id="tabnav2">
+		<li class="tabinact"><a href="bastille_manager_config.php"><span><?=gettext('Bastille Configuration');?></span></a></li>
+		<li class="tabinact"><a href="bastille_manager_tarballs.php"><span><?=gettext('Base Releases');?></span></a></li>
+	</ul>
+</td></tr></tbody></table>
+</div>
 <form action="bastille_manager_gui.php" method="post" name="iform" id="iform"><table id="area_data"><tbody><tr><td id="area_data_frame">
 <?php
     global $sphere_notifier;

@@ -166,6 +166,11 @@ if($_POST):
 
 endif;
 
+// The Containers page asks for the content alone, to show it under its Maintenance tab.
+$fragment = isset($_GET['fragment']);
+if($fragment):
+	echo '<div data-bastille-fragment="releases">';
+else:
 include 'fbegin.inc';
 ?>
 <script type="text/javascript">
@@ -194,8 +199,9 @@ $document->
 			ins_tabnav_record('bastille_manager_config.php',gettext('Bastille Configuration'),gettext('Reload page'),true)->
 			ins_tabnav_record('bastille_manager_tarballs.php',gettext('Base Releases'),gettext('Reload page'),true);
 $document->render();
+endif;
 ?>
-<form action="bastille_manager_tarballs.php" method="post" name="iform" id="iform"><table id="area_data"><tbody><tr><td id="area_data_frame">
+<form action="bastille_manager_tarballs.php" method="post" name="iform" id="<?=$fragment ? 'iform-releases' : 'iform';?>"><table id="area_data"><tbody><tr><td id="area_data_frame">
 <?php
 	if(!empty($errormsg)):
 		print_error_box($errormsg);
@@ -267,5 +273,9 @@ $document->render();
 ?>
 </td></tr></tbody></table></form>
 <?php
-include 'fend.inc';
+if($fragment):
+	echo '</div>';
+else:
+	include 'fend.inc';
+endif;
 ?>

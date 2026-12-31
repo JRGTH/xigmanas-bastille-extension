@@ -8,6 +8,10 @@ let textNode = null;
 
 export function initLog(areaElement) {
   area = areaElement;
+  // the area may be a new one, when the view is opened again
+  raw = "";
+  lastText = null;
+  textNode = null;
 }
 
 export function resetLog() {

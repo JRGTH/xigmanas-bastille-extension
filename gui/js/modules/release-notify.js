@@ -54,12 +54,20 @@ export function notifyEnded(mode, state, release) {
   showNotification(releaseCfg.text.notificationTitle, notificationBody(mode, state, release));
 }
 
+let watcher = null;
+
+export function stopWatching() {
+  clearInterval(watcher);
+  watcher = null;
+}
+
 // For pages that do not show the job: if one was left running, wait for it to end and notify.
 export function watchPendingRelease() {
+  stopWatching();
   if (!hasPending()) {
     return;
   }
-  const timer = setInterval(check, releaseCfg.pollMs);
+  watcher = setInterval(check, releaseCfg.pollMs);
   check();
 
   async function check() {
@@ -68,7 +76,7 @@ export function watchPendingRelease() {
       if (status.state === "running") {
         return;
       }
-      clearInterval(timer);
+      stopWatching();
       if (claimPending() && status.state !== "none") {
         notifyEnded(status.mode, status.state, status.release);
       }
