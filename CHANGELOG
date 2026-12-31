@@ -3,6 +3,7 @@
 ======================
 Version    Description
 
+1.5.20......The tabs of Containers, Information, Maintenance, Bastille Configuration and Base Releases open without reloading the page, by rucko24.
 1.5.19......Containers: only the list of jails scrolls, with the column titles, the add button and the actions always in sight. Back to top button on every screen width, also in Configuration, by rucko24.
 1.5.18......Remove the file editor v2 (Beta), it will be an extension of its own. The classic editor stays, by rucko24.
 1.5.17......The web terminal button needs the Web Terminal extension (https://github.com/rucko24/xigmanas-webterminal), also with the terminal of XigmaNAS, by rucko24.
