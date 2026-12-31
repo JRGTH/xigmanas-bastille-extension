@@ -361,6 +361,14 @@ a:hover .web-terminal-icon {
         z-index: 2;
     }
 
+    /* the row to add a jail is always at hand, under the list */
+    #jail-list > table > tfoot {
+        background-color: var(--bgc-area-data, #EEEEEE);
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+    }
+
     /* the empty row over the title would let the jails show through */
     #jail-list > table > thead > tr:first-child {
         display: none;
