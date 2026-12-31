@@ -13,7 +13,9 @@
 			var isDoc = (e.target === document);
 			var el = isDoc ? window : e.target;
 			var top = isDoc ? (window.pageYOffset || document.documentElement.scrollTop) : e.target.scrollTop;
-			if (top > 300) {
+			// a long list in a tall window may scroll only a little: half of what there is to scroll is enough
+			var box = isDoc ? document.documentElement : e.target;
+			if (top > Math.min(300, (box.scrollHeight - box.clientHeight) / 2)) {
 				scroller = el;
 				$('#back-to-top').addClass('visible');
 			} else if (el === scroller) {
