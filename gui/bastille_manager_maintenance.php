@@ -93,6 +93,10 @@ if ($_POST) {
 			// Silently execute bastille-init post upgrade for pending changes.
 			// This is to make sure that minor changes are always applied.
 			exec('bastille-init');
+//			the WebGUI keeps compiled pages for a minute: the new ones have to show at once
+			if(function_exists('opcache_reset')):
+				opcache_reset();
+			endif;
 		else:
 			$input_errors[] = gtext('An error has occurred during upgrade process.');
 			$cmd = sprintf('echo %s: %s An error has occurred during upgrade process. >> %s',$date,$application,$logfile);
