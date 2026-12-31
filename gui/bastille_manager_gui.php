@@ -312,10 +312,11 @@ include 'fbegin.inc';
 <?php
 require_once __DIR__ . '/BastilleAssets.php';
 $assets = new BastilleAssets($versionfile, __DIR__);
-echo $assets->styleTags(['bastille-header-refresh.css', 'bastille-table.css']);
+echo $assets->styleTags(['bastille-header-refresh.css', 'bastille-table.css', 'bastille-back-to-top.css']);
 ?>
 <?php // Tells the user when a Base Releases download/destroy left running ends, wherever they are. ?>
 <script>window.RELEASE_CONFIG = <?=(new BastilleReleaseView(gtext(...)))->watchConfig('bastille_manager_tarballs.php');?>;</script>
+<script src="<?=$assets->url('js/back_to_top.js');?>" data-title="<?=htmlspecialchars(gtext('Back to top'),ENT_QUOTES);?>"></script>
 <?=$assets->importMapTag();?>
 <script type="module" src="<?=$assets->url('js/release_watch_main.js');?>"></script>
 <script type="text/javascript">
@@ -356,27 +357,33 @@ $(window).on("load", function() {
 	$('#jail-filter').on('input', applyJailFilter);
 	$(document).on('change', "table.area_data_selection input[type='checkbox']", applyJailFilter);
 
-	// Back to top button. The XigmaNAS layout may scroll an inner container instead of
-	// the window, so listen to every scroll (capture phase) and remember what moved.
-	// The button hangs from <body>, so no ancestor (transform/overflow) can break position:fixed
-	$('<button type="button" id="back-to-top"><svg class="back-to-top-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>')
-		.attr({ title: '<?=gtext('Back to top');?>', 'aria-label': '<?=gtext('Back to top');?>' })
-		.appendTo('body');
-	var backToTopScroller = null;
-	document.addEventListener('scroll', function(e) {
-		var isDoc = (e.target === document);
-		var el = isDoc ? window : e.target;
-		var top = isDoc ? (window.pageYOffset || document.documentElement.scrollTop) : e.target.scrollTop;
-		if (top > 300) {
-			backToTopScroller = el;
-			$('#back-to-top').addClass('visible');
-		} else if (el === backToTopScroller) {
-			$('#back-to-top').removeClass('visible');
+	// Desktop: only the list of jails scrolls, the rest of the page stays where it is.
+	// What surrounds the list is not the same in every browser, so it is measured
+	function fitJailList() {
+		var box = document.getElementById('jail-list');
+		var frame = box && box.parentElement;
+		while (frame && !/auto|scroll/.test(getComputedStyle(frame).overflowY)) frame = frame.parentElement;
+		if (!frame) return;
+		if (!window.matchMedia('(min-width: 769px)').matches) {
+			box.style.removeProperty('--jail-list-height');
+			return;
 		}
-	}, true);
-	$(document).on('click', '#back-to-top', function() {
-		(backToTopScroller || window).scrollTo({ top: 0, behavior: 'smooth' });
-	});
+		var position = box.scrollTop;
+		frame.scrollTop = 0;
+		// first as tall as the frame, then what follows can be told from the empty space
+		box.style.height = frame.clientHeight + 'px';
+		box.style.setProperty('--jail-list-height', 'none');
+		var above = box.getBoundingClientRect().top - frame.getBoundingClientRect().top;
+		var after = frame.scrollHeight - above - box.offsetHeight;
+		box.style.height = '';
+		box.style.setProperty('--jail-list-height', Math.max(150, Math.floor(frame.clientHeight - above - after) - 1) + 'px');
+		box.scrollTop = position;
+	}
+	fitJailList();
+	$(window).on('load resize', fitJailList);
+	// the toolbar over the list gets the Refresh button later, and takes more room
+	var toolbar = document.getElementById('jail-toolbar');
+	if (window.ResizeObserver && toolbar) new ResizeObserver(fitJailList).observe(toolbar);
 	$(document).on('click', 'table.area_data_selection > tbody > tr > td:nth-child(3)', function() {
 		if (!window.matchMedia('(max-width: 768px)').matches) return;
 		var $row = $(this).parent();
@@ -833,6 +840,7 @@ endif;
     </div>
     </div>
 
+	<div id="jail-list">
 	<table class="area_data_selection" style="width: 100%; table-layout: fixed; border-collapse: collapse;">
 		<colgroup>
 			<col style="width:2%">
@@ -954,6 +962,7 @@ endforeach;
 			</tr>
 		</tfoot>
 	</table>
+	</div>
 	<div id="jail-filter-empty"><?=gtext('No jails match the filter');?></div>
 	<div id="submit">
 		<input name="start_selected_jail" id="start_selected_jail" type="submit" class="formbtn" value="<?=$gt_selection_start;?>"/>

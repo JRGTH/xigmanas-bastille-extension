@@ -328,56 +328,49 @@ a:hover .web-terminal-icon {
         text-align: center;
         opacity: 0.7;
     }
-
-    #back-to-top.visible {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    #back-to-top .back-to-top-icon {
-        display: block;
-        width: 22px;
-        height: 22px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2.4;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
-}
-
-/* Back to top button (shown only on small screens, once the page is scrolled) */
-#back-to-top {
-    display: none;
-    position: fixed;
-    right: 16px;
-    /* above the XigmaNAS footer and, when it is open, its web terminal */
-    bottom: calc(var(--webterminal-height, 0px) + 44px);
-    width: 46px;
-    height: 46px;
-    padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 50%;
-    background: rgba(45, 55, 72, 0.88);
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-    cursor: pointer;
-    z-index: 1000;
-    animation: back-to-top-in 0.2s ease-out;
-    -webkit-tap-highlight-color: transparent;
-}
-
-#back-to-top:active {
-    transform: scale(0.92);
-}
-
-@keyframes back-to-top-in {
-    from { opacity: 0; transform: translateY(12px); }
 }
 
 /* the menus of the page open over what follows it */
 #area_data_frame {
   position: relative;
   z-index: 1;
+}
+
+/* the actions for the selected jails stay in sight while the list scrolls */
+#iform #submit {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 0.6rem 0;
+    background-color: var(--bgc-area-data, #EEEEEE);
+}
+
+/* desktop: the list scrolls inside the page, under its own column titles */
+@media screen and (min-width: 769px) {
+    #jail-list {
+        margin-top: 12px;
+        overflow: auto;
+        max-height: var(--jail-list-height, calc(100vh - 260px));
+    }
+
+    #jail-list > table > thead {
+        background-color: var(--bgc-area-data, #EEEEEE);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    /* the row to add a jail is always at hand, under the list */
+    #jail-list > table > tfoot {
+        background-color: var(--bgc-area-data, #EEEEEE);
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+    }
+
+    /* the empty row over the title would let the jails show through */
+    #jail-list > table > thead > tr:first-child {
+        display: none;
+    }
 }

@@ -155,7 +155,11 @@ if ($_POST) {
 bindtextdomain("xigmanas", $textdomain);
 include("fbegin.inc");
 bindtextdomain("xigmanas", $textdomain_bastille);
+require_once __DIR__ . '/BastilleAssets.php';
+$assets = new BastilleAssets($versionfile, __DIR__);
+echo $assets->styleTags(['bastille-back-to-top.css']);
 ?>
+<script src="<?=$assets->url('js/back_to_top.js');?>" data-title="<?=htmlspecialchars(gtext('Back to top'),ENT_QUOTES);?>"></script>
 <form action="bastille_manager_config.php" method="post" name="iform" id="iform" onsubmit="spinner()">
 	<table width="100%" border="0" cellpadding="0" cellspacing="0">
 	<tr><td class="tabnavtbl">
