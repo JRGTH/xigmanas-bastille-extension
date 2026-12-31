@@ -361,11 +361,6 @@ a:hover .web-terminal-icon {
         z-index: 2;
     }
 
-    /* over the list, not over the actions under it */
-    body > #back-to-top {
-        bottom: 130px;
-    }
-
     /* the empty row over the title would let the jails show through */
     #jail-list > table > thead > tr:first-child {
         display: none;
