@@ -294,18 +294,23 @@ if (is_ajax()) {
 	render_ajax($getinfo);
 }
 
+// The Containers page asks for the content alone, to show it in its Maintenance tab.
+$fragment = isset($_GET['fragment']);
 bindtextdomain("xigmanas", $textdomain);
-include("fbegin.inc");
+if(!$fragment) include("fbegin.inc");
 bindtextdomain("xigmanas", $textdomain_bastille);
+if($fragment) echo '<div data-bastille-fragment="maintenance">';
 ?>
 <script type="text/javascript">//<![CDATA[
 $(document).ready(function(){
+<?php if(!$fragment): ?>
 	var gui = new GUI;
 	gui.recall(0, 2000, 'bastille_manager_gui.php', null, function(data) {
 		$('#getinfo').html(data.info);
 		$('#getinfo_bastille').html(data.bastille);
 		$('#getinfo_ext').html(data.ext);
 	});
+<?php endif; ?>
 
     // --- CHECKBOX REFRESH LOGIC (LocalStorage) ---
     var $chkRefresh = $("#show_refresh_button");
@@ -337,12 +342,14 @@ $(document).ready(function(){
 //]]>
 </script>
 <!-- The Spinner Elements -->
-<script src="js/spin.min.js"></script>
+<?php if(!$fragment): ?><script src="js/spin.min.js"></script><?php endif; ?>
 <!-- use: onsubmit="spinner()" within the form tag -->
 <script type="text/javascript">
 </script>
-<form action="bastille_manager_maintenance.php" method="post" name="iform" id="iform" onsubmit="spinner()">
+<form action="bastille_manager_maintenance.php" method="post" name="iform" id="<?=$fragment ? 'iform-maintenance' : 'iform';?>" onsubmit="spinner()">
+	<?php // the list of the containers page has its own form, hence the other id above ?>
 	<table width="100%" border="0" cellpadding="0" cellspacing="0">
+<?php if(!$fragment): // the Containers page has these tabs already ?>
 		<tr><td class="tabnavtbl">
 			<ul id="tabnav">
 				<li class="tabinact"><a href="bastille_manager_gui.php"><span><?=gettext("Containers");?></span></a></li>
@@ -350,6 +357,7 @@ $(document).ready(function(){
 				<li class="tabact"><a href="bastille_manager_maintenance.php"><span><?=gettext("Maintenance");?></span></a></li>
 			</ul>
 		</td></tr>
+<?php endif; ?>
 		<tr><td class="tabnavtbl">
 		<ul id="tabnav2">
 			<li class="tabact"><a href="bastille_manager_config.php"><span><?=gettext("Bastille Configuration");?></span></a></li>
@@ -421,4 +429,4 @@ $(document).ready(function(){
 <script type="text/javascript">
 <!--enable_change(false);-->
 </script>
-<?php include("fend.inc");?>
+<?php if($fragment) echo '</div>'; else include("fend.inc"); ?>

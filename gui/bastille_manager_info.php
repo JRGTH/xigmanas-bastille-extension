@@ -78,7 +78,10 @@ $entity_name = NULL;
 if(isset($_GET['uuid']) && is_string($_GET['uuid'])):
 	$entity_name = sprintf('%s',$_GET['uuid']);
 endif;
+// The Containers page asks for the content alone, to show it in its Information tab.
+$fragment = isset($_GET['fragment']);
 $pgtitle = [gtext("Extensions"), gtext('Bastille'),gtext('Information')];
+if(!$fragment):
 include 'fbegin.inc';
 $document = new co_DOMDocument();
 $document->
@@ -89,6 +92,9 @@ $document->
 			ins_tabnav_record('bastille_manager_info.php',gettext('Information'),gettext('Reload page'),true)->
 			ins_tabnav_record('bastille_manager_maintenance.php',gettext('Maintenance'),gettext('Reload page'),true);
 $document->render();
+else:
+	echo '<div data-bastille-fragment="information">';
+endif;
 ?>
 
 <?php
@@ -150,5 +156,9 @@ $document->render();
 <tbody>
 </td></tr></tbody></table>
 <?php
-include 'fend.inc';
+if($fragment):
+	echo '</div>';
+else:
+	include 'fend.inc';
+endif;
 ?>

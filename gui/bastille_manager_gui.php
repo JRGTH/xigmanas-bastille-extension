@@ -319,6 +319,7 @@ echo $assets->styleTags(['bastille-header-refresh.css', 'bastille-table.css', 'b
 <script src="<?=$assets->url('js/back_to_top.js');?>" data-title="<?=htmlspecialchars(gtext('Back to top'),ENT_QUOTES);?>"></script>
 <?=$assets->importMapTag();?>
 <script type="module" src="<?=$assets->url('js/release_watch_main.js');?>"></script>
+<script src="<?=$assets->url('js/tabs.js');?>"></script>
 <script type="text/javascript">
 //<![CDATA[
 var currentEvtSource = null; // Global variable to track current SSE connection
@@ -363,7 +364,8 @@ $(window).on("load", function() {
 		var box = document.getElementById('jail-list');
 		var frame = box && box.parentElement;
 		while (frame && !/auto|scroll/.test(getComputedStyle(frame).overflowY)) frame = frame.parentElement;
-		if (!frame) return;
+		// hidden while another tab is shown: nothing to measure
+		if (!frame || !box.offsetParent) return;
 		if (!window.matchMedia('(min-width: 769px)').matches) {
 			box.style.removeProperty('--jail-list-height');
 			return;
@@ -383,7 +385,7 @@ $(window).on("load", function() {
 	$(window).on('load resize', fitJailList);
 	// the toolbar over the list gets the Refresh button later, and takes more room
 	var toolbar = document.getElementById('jail-toolbar');
-	if (window.ResizeObserver && toolbar) new ResizeObserver(fitJailList).observe(toolbar);
+	if (window.ResizeObserver && toolbar) new ResizeObserver(function() { requestAnimationFrame(fitJailList); }).observe(toolbar);
 	$(document).on('click', 'table.area_data_selection > tbody > tr > td:nth-child(3)', function() {
 		if (!window.matchMedia('(max-width: 768px)').matches) return;
 		var $row = $(this).parent();
@@ -975,6 +977,8 @@ endforeach;
     include 'formend.inc';
 ?>
 </td></tr></tbody></table></form>
+<?php // Information and Maintenance are shown here, without leaving the page (js/tabs.js). ?>
+<div id="bastille-tab-panel" style="display: none;"></div>
 <?php
 include 'fend.inc';
 ?>
