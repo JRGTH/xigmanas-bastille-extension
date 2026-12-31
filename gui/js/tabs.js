@@ -61,7 +61,10 @@ $(function() {
 	links.on('click', function(e) {
 		var href = $(this).attr('href');
 		var name = Object.keys(pages).filter(function(key) { return pages[key] === href; })[0];
-		if (!name || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		if (!name) return;
+		// XigmaNAS shows its spinner on every click on the tabs, expecting the page to be left
+		e.stopPropagation();
+		if (e.ctrlKey || e.metaKey || e.shiftKey) return;
 		e.preventDefault();
 		show(name);
 	});
