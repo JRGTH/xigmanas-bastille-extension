@@ -385,7 +385,13 @@ $(window).on("load", function() {
 	$(window).on('load resize', fitJailList);
 	// the toolbar over the list gets the Refresh button later, and takes more room
 	var toolbar = document.getElementById('jail-toolbar');
-	if (window.ResizeObserver && toolbar) new ResizeObserver(function() { requestAnimationFrame(fitJailList); }).observe(toolbar);
+	// and so does the room of the page itself, when the web terminal is docked or closed
+	var pageFrame = document.getElementById('pagecontent');
+	if (window.ResizeObserver) {
+		var refit = new ResizeObserver(function() { requestAnimationFrame(fitJailList); });
+		if (toolbar) refit.observe(toolbar);
+		if (pageFrame) refit.observe(pageFrame);
+	}
 	$(document).on('click', 'table.area_data_selection > tbody > tr > td:nth-child(3)', function() {
 		if (!window.matchMedia('(max-width: 768px)').matches) return;
 		var $row = $(this).parent();

@@ -5,7 +5,7 @@
     /* left of the scroll bar */
     right: 64px;
     /* above the XigmaNAS footer and, when it is open, its web terminal */
-    bottom: calc(var(--webterminal-height, 0px) + 44px);
+    bottom: 44px;
     width: 46px;
     height: 46px;
     padding: 0;
@@ -18,6 +18,11 @@
     z-index: 1000;
     animation: back-to-top-in 0.2s ease-out;
     -webkit-tap-highlight-color: transparent;
+}
+
+/* only while the web terminal is docked: it leaves its height behind when closed or floating */
+body.webterminal-open #back-to-top {
+    bottom: calc(var(--webterminal-height, 0px) + 44px);
 }
 
 #back-to-top:active {
