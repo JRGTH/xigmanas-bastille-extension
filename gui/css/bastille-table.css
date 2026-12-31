@@ -330,60 +330,6 @@ a:hover .web-terminal-icon {
     }
 }
 
-/* Back to top button (shown once the page is scrolled) */
-#back-to-top {
-    display: none;
-    position: fixed;
-    /* left of the scroll bar */
-    right: 64px;
-    /* above the XigmaNAS footer and, when it is open, its web terminal */
-    bottom: calc(var(--webterminal-height, 0px) + 44px);
-    width: 46px;
-    height: 46px;
-    padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 50%;
-    background: rgba(45, 55, 72, 0.88);
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-    cursor: pointer;
-    z-index: 1000;
-    animation: back-to-top-in 0.2s ease-out;
-    -webkit-tap-highlight-color: transparent;
-}
-
-#back-to-top:active {
-    transform: scale(0.92);
-}
-
-#back-to-top.visible {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-#back-to-top .back-to-top-icon {
-    display: block;
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-/* a small screen has no wide scroll bar to keep free */
-@media screen and (max-width: 768px) {
-    #back-to-top {
-        right: 16px;
-    }
-}
-
-@keyframes back-to-top-in {
-    from { opacity: 0; transform: translateY(12px); }
-}
-
 /* the menus of the page open over what follows it */
 #area_data_frame {
   position: relative;
