@@ -345,3 +345,23 @@ a:hover .web-terminal-icon {
     padding: 0.6rem 0;
     background-color: var(--bgc-area-data, #EEEEEE);
 }
+
+/* desktop: the list scrolls inside the page, under its own column titles */
+@media screen and (min-width: 769px) {
+    #jail-list {
+        overflow: auto;
+        max-height: var(--jail-list-height, calc(100vh - 260px));
+    }
+
+    #jail-list > table > thead {
+        background-color: var(--bgc-area-data, #EEEEEE);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    /* the empty row over the title would let the jails show through */
+    #jail-list > table > thead > tr:first-child {
+        display: none;
+    }
+}
